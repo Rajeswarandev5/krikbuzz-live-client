@@ -91,19 +91,15 @@ export default function Dashboard() {
   }, []);
  
 const stats = useMemo(() => {
-  const currentInnings = Math.max(
-    1,
-    ...balls.map((b) => Number(b.innings) || 1)
-  );
+  const latestBall = balls[balls.length - 1];
 
-  // Only accept deliveries belonging to a valid 20-over innings
+  const currentCycle = Number(latestBall?.cycle || 1);
+  const currentInnings = Number(latestBall?.innings || 1);
+
   const inningsBalls = balls.filter(
     (b) =>
-      Number(b.innings) === currentInnings &&
-      Number(b.over) >= 0 &&
-      Number(b.over) < 20 &&
-      Number(b.ball) >= 1 &&
-      Number(b.ball) <= 6
+      Number(b.cycle || 1) === currentCycle &&
+      Number(b.innings) === currentInnings
   );
 
   const runs = inningsBalls.reduce(
@@ -112,20 +108,24 @@ const stats = useMemo(() => {
     0
   );
 
-  const wickets = inningsBalls.filter((b) => b.wicket).length;
+  const wickets = inningsBalls.filter(
+    (b) => b.wicket
+  ).length;
 
-  const legal = Math.min(
-    120,
-    inningsBalls.filter((b) => b.legal).length
-  );
+  const legal = inningsBalls.filter(
+    (b) => b.legal
+  ).length;
 
   return {
+    cycle: currentCycle,
     innings: currentInnings,
     runs,
     wickets,
     legal,
     overs: `${Math.floor(legal / 6)}.${legal % 6}`,
-    rr: legal ? (runs / (legal / 6)).toFixed(2) : "0.00",
+    rr: legal
+      ? (runs / (legal / 6)).toFixed(2)
+      : "0.00",
   };
 }, [balls]);
 
